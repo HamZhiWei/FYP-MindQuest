@@ -3,12 +3,10 @@ import io
 from flask import Blueprint, Response, g
 from routes.auth import require_admin
 from extensions import db
-from models import GameSession, WellbeingScore, PSS10Response, AuditLog
+from models import NON_STORY_IDS, GameSession, WellbeingScore, PSS10Response, AuditLog
 from utils.audit import write_audit
 
 export_bp = Blueprint('export', __name__)
-
-_SKIP = ['unknown', 'pending', 'pss10-only']
 
 
 def _csv_response(headers, rows, filename):
@@ -32,21 +30,24 @@ def export_pilot():
         .join(PSS10Response, PSS10Response.session_id == GameSession.id)
         .where(GameSession.completed.is_(True))
         .where(GameSession.flagged_as_invalid.is_(False))
-        .where(GameSession.scenario_id.notin_(_SKIP))
+        .where(GameSession.scenario_id.notin_(NON_STORY_IDS))
     ).all()
 
     headers = [
-        'session_id', 'scenario_id', 'gender', 'age_group', 'faculty',
-        'year_of_study', 'semester_week', 'composite_index', 'risk_band',
+        'session_id', 'scenario_id', 'playthrough_id', 'playthrough_order',
+        'play_mode', 'gender', 'age_group', 'education_category', 'faculty',
+        'year_of_study', 'semester_week', 'composite_index', 'playthrough_composite',
+        'risk_band',
         'avoidance', 'sleep_sacrifice', 'anxiety_rt', 'social_withdrawal',
         'irritability', 'catastrophising', 'resilience_failure',
         'pss10_total', 'pss10_band',
     ]
 
     data = [[
-        gs.id[:8], gs.scenario_id, gs.gender or '', gs.age_group or '',
+        gs.id[:8], gs.scenario_id, gs.playthrough_id or '', gs.playthrough_order or '',
+        gs.play_mode or '', gs.gender or '', gs.age_group or '', gs.education_category or '',
         gs.faculty or '', gs.year_of_study or '', gs.semester_week or '',
-        ws.composite_index, ws.risk_band,
+        ws.composite_index, ws.playthrough_composite or '', ws.risk_band,
         ws.avoidance_score, ws.sleep_sacrifice_score, ws.anxiety_proxy_score,
         ws.social_withdrawal_score, ws.irritability_score,
         ws.catastrophising_score, ws.resilience_failure_score,
@@ -65,20 +66,22 @@ def export_sessions():
     rows = db.session.execute(
         db.select(WellbeingScore, GameSession)
         .join(GameSession, GameSession.id == WellbeingScore.session_id)
-        .where(GameSession.scenario_id.notin_(_SKIP))
+        .where(GameSession.scenario_id.notin_(NON_STORY_IDS))
         .order_by(WellbeingScore.scored_at.desc())
     ).all()
 
     headers = [
-        'session_id', 'scenario_id', 'composite_index', 'risk_band',
+        'session_id', 'scenario_id', 'playthrough_id', 'playthrough_order',
+        'play_mode', 'composite_index', 'playthrough_composite', 'risk_band',
         'avoidance', 'sleep_sacrifice', 'anxiety_rt', 'social_withdrawal',
         'irritability', 'catastrophising', 'resilience_failure',
         'dropout_penalty', 'weight_version', 'scored_at',
     ]
 
     data = [[
-        ws.session_id[:8], gs.scenario_id,
-        ws.composite_index, ws.risk_band,
+        ws.session_id[:8], gs.scenario_id, gs.playthrough_id or '',
+        gs.playthrough_order or '', gs.play_mode or '',
+        ws.composite_index, ws.playthrough_composite or '', ws.risk_band,
         ws.avoidance_score, ws.sleep_sacrifice_score, ws.anxiety_proxy_score,
         ws.social_withdrawal_score, ws.irritability_score,
         ws.catastrophising_score, ws.resilience_failure_score,

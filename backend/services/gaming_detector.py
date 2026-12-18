@@ -9,13 +9,10 @@ class GamingDetector:
         if not choices:
             return False, ''
 
-        all_low = all(c.get('riskLevel') == 'low' for c in choices)
-        avg_rt  = sum(c.get('reactionTimeMs', 9999) for c in choices) / len(choices)
-        too_fast = avg_rt < _FAST_RT_MS
-
-        if all_low and too_fast:
+        avg_rt = sum(c.get('reactionTimeMs', 9999) for c in choices) / len(choices)
+        if avg_rt < _FAST_RT_MS:
             return True, (
-                f'All low-risk choices with avg RT {avg_rt:.0f}ms — possible gaming'
+                f'Average reaction time {avg_rt:.0f}ms is below {_FAST_RT_MS}ms — suspicious'
             )
 
         return False, ''

@@ -5,12 +5,12 @@ from extensions import db
 from models.study_config import StudyConfig
 from models.game_session import GameSession
 from utils.audit import write_audit
-from utils.semester import semester_week_of
+from utils.semester import resolve_session_period, period_fields
 
 config_bp = Blueprint('config', __name__)
 
 
-def _validate_weeks(raw: list) -> tuple[list[str], str | None]:
+def _validate_weeks(raw: list) -> tuple[list[str | None], str | None]:
     """Validate and normalise a list of ISO date strings. Returns (cleaned, error)."""
     if not isinstance(raw, list):
         return [], 'semesterWeeks must be an array'
@@ -28,14 +28,48 @@ def _validate_weeks(raw: list) -> tuple[list[str], str | None]:
     return cleaned, None
 
 
+def _validate_date_field(value, field_name: str) -> tuple[str | None, str | None]:
+    if value is None or value == '':
+        return None, None
+    try:
+        return date.fromisoformat(value).isoformat(), None
+    except (ValueError, TypeError):
+        return None, f'{field_name} is not a valid ISO date (YYYY-MM-DD)'
+
+
+def _config_payload(cfg: StudyConfig) -> dict:
+    return {
+        'semesterWeeks': cfg.semester_weeks or [],
+        'midsemStart':   cfg.midsem_start,
+        'finalsStart':   cfg.finals_start,
+        'updatedAt':     cfg.updated_at.isoformat() if cfg.updated_at else None,
+    }
+
+
+def _apply_period(session, cfg: StudyConfig) -> bool:
+    if not session.started_at:
+        return False
+    resolved = resolve_session_period(
+        session.started_at,
+        cfg.semester_weeks,
+        cfg.midsem_start,
+        cfg.finals_start,
+    )
+    if not resolved:
+        return False
+    fields = period_fields(resolved)
+    session.study_period = fields['study_period']
+    session.semester_week = fields['semester_week']
+    if session.pss10_response:
+        session.pss10_response.semester_week = session.semester_week
+    return True
+
+
 @config_bp.route('/config', methods=['GET'])
 @require_admin
 def get_config():
     cfg = StudyConfig.get()
-    return jsonify({
-        'semesterWeeks': cfg.semester_weeks or [],
-        'updatedAt':     cfg.updated_at.isoformat() if cfg.updated_at else None,
-    })
+    return jsonify(_config_payload(cfg))
 
 
 @config_bp.route('/config', methods=['PATCH'])
@@ -47,38 +81,42 @@ def update_config():
     if error:
         return jsonify({'error': error}), 400
 
+    midsem, error = _validate_date_field(data.get('midsemStart'), 'midsemStart')
+    if error:
+        return jsonify({'error': error}), 400
+
+    finals, error = _validate_date_field(data.get('finalsStart'), 'finalsStart')
+    if error:
+        return jsonify({'error': error}), 400
+
     cfg = StudyConfig.get()
     cfg.semester_weeks = cleaned or None
+    cfg.midsem_start   = midsem
+    cfg.finals_start   = finals
     write_audit(
         'CONFIG_UPDATED',
         entity_type='study_config',
         entity_id='1',
         performed_by=g.current_user,
-        details={'semesterWeeks': cleaned},
+        details=_config_payload(cfg),
     )
     db.session.commit()
-    return jsonify({'semesterWeeks': cfg.semester_weeks or []})
+    return jsonify(_config_payload(cfg))
 
 
 @config_bp.route('/config/backfill', methods=['POST'])
 @require_admin
 def backfill_semester_weeks():
-    """Retroactively tag all sessions that have semester_week = NULL."""
+    """Retroactively tag sessions missing study_period / semester_week."""
     cfg = StudyConfig.get()
-    if not cfg.semester_weeks:
-        return jsonify({'error': 'No semester weeks configured'}), 400
+    if not cfg.semester_weeks and not cfg.midsem_start and not cfg.finals_start:
+        return jsonify({'error': 'No study period configured'}), 400
 
-    sessions = db.session.execute(
-        db.select(GameSession).where(GameSession.semester_week.is_(None))
-    ).scalars().all()
+    sessions = db.session.execute(db.select(GameSession)).scalars().all()
 
     updated = 0
     for session in sessions:
-        if not session.started_at:
-            continue
-        week = semester_week_of(session.started_at, cfg.semester_weeks)
-        if week:
-            session.semester_week = week
+        if _apply_period(session, cfg):
             updated += 1
 
     db.session.commit()

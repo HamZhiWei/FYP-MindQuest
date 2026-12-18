@@ -12,6 +12,7 @@ class PSS10Response(db.Model):
 
     id                 = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     session_id         = db.Column(db.String(36), db.ForeignKey('game_sessions.id'), unique=True)
+    playthrough_id     = db.Column(db.String(36), index=True)
     anon_session_token = db.Column(db.String(64), nullable=False)
     q1  = db.Column(db.SmallInteger, nullable=False)
     q2  = db.Column(db.SmallInteger, nullable=False)
