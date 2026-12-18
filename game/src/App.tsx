@@ -10,6 +10,7 @@ const ProfilePage = lazy(() => import('@/features/pre-game/components/ProfilePag
 const GameIntroPage = lazy(() => import('@/features/pre-game/components/GameIntroPage'));
 const AssignmentPage = lazy(() => import('@/features/assignment-deadline/components/AssignmentPage'));
 const SleepDecisionsPage = lazy(() => import('@/features/sleep-decisions/components/SleepDecisionsPage'));
+const SocialInteractionPage = lazy(() => import('@/features/social-interaction/components/SocialInteractionPage'));
 
 function Gate({ need }: { need: 'consent' | 'play' }) {
   const navigate = useNavigate();
@@ -46,6 +47,7 @@ export default function App() {
               <Route path="/game-intro" element={<GameIntroPage />} />
               <Route path="/play/assignment-deadline" element={<AssignmentPage />} />
               <Route path="/play/sleep-decisions" element={<SleepDecisionsPage />} />
+              <Route path="/play/social-interaction" element={<SocialInteractionPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/welcome" replace />} />
           </Routes>
