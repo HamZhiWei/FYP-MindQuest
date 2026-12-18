@@ -1,42 +1,5 @@
-#  Python / Flask backend 
-backend/venv/
-backend/__pycache__/
-backend/**/__pycache__/
-backend/**/*.pyc
-backend/**/*.pyo
-backend/.env
-backend/*.egg-info/
-backend/.pytest_cache/
-backend/.mypy_cache/
-backend/instance/
+#  Python / Flask backend backend/venv/ backend/__pycache__/ backend/**/__pycache__/ backend/**/*.pyc backend/**/*.pyo backend/.env backend/*.egg-info/ backend/.pytest_cache/ backend/.mypy_cache/ backend/instance/  # Frontend .env .env.local .env.*.local dashboard/.env  # Logs logs *.log npm-debug.log* yarn-debug.log* yarn-error.log* pnpm-debug.log* lerna-debug.log*  node_modules dist dist-ssr *.local  # Editor directories and files .vscode/* !.vscode/extensions.json .idea .DS_Store *.suo *.ntvs* *.njsproj *.sln *.sw? 
 
-# Frontend
-.env
-.env.local
-.env.*.local
-dashboard/.env
-
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+*.db
+**/.venv/
+.github/modernize/

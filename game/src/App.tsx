@@ -1,0 +1,52 @@
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { GameProvider } from '@/context/GameContext';
+import { playGate, readConsent } from '@/lib/progress';
+
+const WelcomePage = lazy(() => import('@/features/pre-game/components/WelcomePage'));
+const WelcomeInfoPage = lazy(() => import('@/features/pre-game/components/WelcomeInfoPage'));
+const ConsentPage = lazy(() => import('@/features/pre-game/components/ConsentPage'));
+const ProfilePage = lazy(() => import('@/features/pre-game/components/ProfilePage'));
+const GameIntroPage = lazy(() => import('@/features/pre-game/components/GameIntroPage'));
+
+function Gate({ need }: { need: 'consent' | 'play' }) {
+  const navigate = useNavigate();
+  const dest = need === 'consent' ? (readConsent() ? null : '/consent') : playGate();
+  useEffect(() => {
+    if (dest) navigate(dest, { replace: true });
+  }, [dest, navigate]);
+  if (dest) return null;
+  return <Outlet />;
+}
+
+function Fallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-primary-200 font-custom text-xl">
+      Loading…
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <GameProvider>
+      <BrowserRouter>
+        <Suspense fallback={<Fallback />}>
+          <Routes>
+            <Route path="/" element={<Navigate to="/welcome" replace />} />
+            <Route path="/welcome" element={<WelcomePage />} />
+            <Route path="/welcome-info" element={<WelcomeInfoPage />} />
+            <Route path="/consent" element={<ConsentPage />} />
+            <Route element={<Gate need="consent" />}>
+              <Route path="/profile" element={<ProfilePage />} />
+            </Route>
+            <Route element={<Gate need="play" />}>
+              <Route path="/game-intro" element={<GameIntroPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/welcome" replace />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </GameProvider>
+  );
+}
