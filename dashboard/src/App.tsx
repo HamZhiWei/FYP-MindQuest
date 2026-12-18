@@ -7,6 +7,7 @@ import { AuditLogPage } from "@/pages/AuditLogPage"
 import { AssignmentPage } from "@/pages/AssignmentPage"
 import { SleepPage } from "@/pages/SleepPage"
 import { SocialPage } from "@/pages/SocialPage"
+import { StudyPeriodPage } from "@/pages/StudyPeriodPage"
 
 function AppLayout() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="assignment" element={<AssignmentPage />} />
           <Route path="sleep" element={<SleepPage />} />
           <Route path="social" element={<SocialPage />} />
+          <Route path="study-period" element={<StudyPeriodPage />} />
           <Route path="*" element={<Navigate to="/overview" replace />} />
         </Route>
       </Routes>
