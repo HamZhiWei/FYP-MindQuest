@@ -1,28 +1,32 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import OverviewPage           from './pages/OverviewPage';
-import IndicatorsPage         from './pages/IndicatorsPage';
-import PSS10CorrelationPage   from './pages/PSS10CorrelationPage';
-import FlaggedSessionsPage    from './pages/FlaggedSessionsPage';
-import ScoringWeightsPage     from './pages/ScoringWeightsPage';
-import TipsEditorPage         from './pages/TipsEditorPage';
-import AuditLogPage           from './pages/AuditLogPage';
-import ExportPage             from './pages/ExportPage';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom"
+import { DashboardLayout } from "@/components/layout/DashboardLayout"
+import { SemesterFilterProvider } from "@/components/layout/SemesterFilter"
+import { OverviewPage } from "@/pages/OverviewPage"
+import { SessionsPage } from "@/pages/SessionsPage"
+import { AuditLogPage } from "@/pages/AuditLogPage"
 
-// No login route — Keycloak handles auth before React renders (see main.tsx)
+function AppLayout() {
+  return (
+    <DashboardLayout>
+      <Outlet />
+    </DashboardLayout>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <SemesterFilterProvider>
       <Routes>
-        <Route path="/overview"          element={<OverviewPage />} />
-        <Route path="/indicators"        element={<IndicatorsPage />} />
-        <Route path="/pss10-correlation" element={<PSS10CorrelationPage />} />
-        <Route path="/flagged"           element={<FlaggedSessionsPage />} />
-        <Route path="/weights"           element={<ScoringWeightsPage />} />
-        <Route path="/tips"              element={<TipsEditorPage />} />
-        <Route path="/audit-log"         element={<AuditLogPage />} />
-        <Route path="/export"            element={<ExportPage />} />
-        <Route path="*"                  element={<Navigate to="/overview" replace />} />
+        <Route element={<AppLayout />}>
+          <Route index element={<Navigate to="/overview" replace />} />
+          <Route path="overview" element={<OverviewPage />} />
+          <Route path="sessions" element={<SessionsPage />} />
+          <Route path="audit-log" element={<AuditLogPage />} />
+          <Route path="*" element={<Navigate to="/overview" replace />} />
+        </Route>
       </Routes>
+      </SemesterFilterProvider>
     </BrowserRouter>
-  );
+  )
 }
