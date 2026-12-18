@@ -8,6 +8,7 @@ from .user import User
 from .wellbeing_tip import WellbeingTip
 from .study_config import StudyConfig
 from .semester import Semester
+from .session_flag_review import SessionFlagReview
 
 __all__ = [
     'GameSession',
@@ -21,4 +22,5 @@ __all__ = [
     'WellbeingTip',
     'StudyConfig',
     'Semester',
+    'SessionFlagReview',
 ]
