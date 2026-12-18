@@ -4,6 +4,9 @@ import { SemesterFilterProvider } from "@/components/layout/SemesterFilter"
 import { OverviewPage } from "@/pages/OverviewPage"
 import { SessionsPage } from "@/pages/SessionsPage"
 import { AuditLogPage } from "@/pages/AuditLogPage"
+import { AssignmentPage } from "@/pages/AssignmentPage"
+import { SleepPage } from "@/pages/SleepPage"
+import { SocialPage } from "@/pages/SocialPage"
 
 function AppLayout() {
   return (
@@ -23,6 +26,9 @@ export default function App() {
           <Route path="overview" element={<OverviewPage />} />
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="audit-log" element={<AuditLogPage />} />
+          <Route path="assignment" element={<AssignmentPage />} />
+          <Route path="sleep" element={<SleepPage />} />
+          <Route path="social" element={<SocialPage />} />
           <Route path="*" element={<Navigate to="/overview" replace />} />
         </Route>
       </Routes>
