@@ -9,6 +9,7 @@ import { SleepPage } from "@/pages/SleepPage"
 import { SocialPage } from "@/pages/SocialPage"
 import { StudyPeriodPage } from "@/pages/StudyPeriodPage"
 import { DemographicPage } from "@/pages/DemographicPage"
+import { FlaggedPage } from "@/pages/FlaggedPage"
 
 function AppLayout() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="social" element={<SocialPage />} />
           <Route path="study-period" element={<StudyPeriodPage />} />
           <Route path="demographic" element={<DemographicPage />} />
+          <Route path="flagged" element={<FlaggedPage />} />
           <Route path="*" element={<Navigate to="/overview" replace />} />
         </Route>
       </Routes>
