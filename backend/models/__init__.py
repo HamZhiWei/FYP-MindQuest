@@ -4,10 +4,10 @@ from .wellbeing_score import WellbeingScore
 from .pss10_response import PSS10Response
 from .scoring_weight import ScoringWeight
 from .audit_log import AuditLog
-from .user import User
 from .wellbeing_tip import WellbeingTip
 from .study_config import StudyConfig
 from .semester import Semester
+from .pss_question_map import PssQuestionMap
 from .session_flag_review import SessionFlagReview
 
 __all__ = [
@@ -18,9 +18,9 @@ __all__ = [
     'PSS10Response',
     'ScoringWeight',
     'AuditLog',
-    'User',
     'WellbeingTip',
     'StudyConfig',
     'Semester',
     'SessionFlagReview',
+    'PssQuestionMap',
 ]
